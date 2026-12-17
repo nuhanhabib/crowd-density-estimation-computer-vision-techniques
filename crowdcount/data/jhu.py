@@ -10,6 +10,9 @@ Expected layout (official release, unzipped):
 Only the head centre (x, y) is used. Occlusion / blur flags and the
 weather / distractor labels are ignored [ASSUMPTION A-17]. Images with no
 heads (distractors) have an empty gt file and give an all-zero density map.
+An image whose gt file is missing is skipped with a warning (a missing file
+is not the same as zero heads); the skipped names are kept in
+``dataset.missing_gt``.
 
 Very large images are capped to a longest side of 2048 px for both training
 and evaluation [ASSUMPTION A-14]. Evaluation density maps can be cached on
@@ -19,6 +22,7 @@ crop and are built on the fly.
 
 from __future__ import annotations
 
+import warnings
 from pathlib import Path
 
 import numpy as np
@@ -55,13 +59,20 @@ class JHUCrowdDataset(PointCrowdDataset):
         img_dir, gt_dir = split_dir / "images", split_dir / "gt"
         if not img_dir.is_dir():
             raise FileNotFoundError(f"Image folder not found: {img_dir}")
-        samples = []
+        samples, self.missing_gt = [], []
         for p in sorted(img_dir.iterdir()):
-            if p.suffix.lower() in IMAGE_EXTS:
-                samples.append({"name": p.name, "path": p,
-                                "gt": gt_dir / f"{p.stem}.txt"})
+            if p.suffix.lower() not in IMAGE_EXTS:
+                continue
+            gt = gt_dir / f"{p.stem}.txt"
+            if not gt.exists():
+                self.missing_gt.append(p.name)
+                continue
+            samples.append({"name": p.name, "path": p, "gt": gt})
+        if self.missing_gt:
+            warnings.warn(f"{split_dir}: skipped {len(self.missing_gt)} image(s) "
+                          f"without a gt file, e.g. {self.missing_gt[0]}")
         if not samples:
-            raise FileNotFoundError(f"No images in {img_dir}")
+            raise FileNotFoundError(f"No annotated images in {img_dir}")
         self._points_cache = {}
         return samples
 
