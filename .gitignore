@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Datasets, caches and run outputs stay out of Git
+/data/
+/cache/
+/runs/
+/outputs/
+*.pt
+*.pth
+*.ckpt
+*.npy
+*.zip
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
