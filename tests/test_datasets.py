@@ -121,3 +121,12 @@ def test_matches_legacy_loader(arb_root):
             assert torch.allclose(a["image"], b["image"])
             assert torch.allclose(a["density"], b["density"], atol=1e-6)
             assert a["count"].item() == b["count"].item()
+
+
+def test_jhu_skips_images_without_gt(tmp_path):
+    make_jhu(tmp_path, splits=("train",))
+    (tmp_path / "train" / "gt" / "0001.txt").unlink()
+    with pytest.warns(UserWarning, match="without a gt file"):
+        ds = build_dataset("jhu", tmp_path, "train", num_crops=1)
+    assert ds.missing_gt == ["0001.jpg"]
+    assert "0001.jpg" not in [s["name"] for s in ds.samples]

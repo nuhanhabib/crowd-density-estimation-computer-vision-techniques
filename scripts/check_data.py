@@ -94,6 +94,10 @@ def check_split(name, root, split, args, out_dir):
     counts, mass, gaps = map(np.asarray, (counts, mass, gaps))
     what = "random 512 crops" if is_train else "full images"
     print(f"\n[{name}/{split}] {ds.num_images} images, checked {n} ({what})")
+    missing = getattr(ds, "missing_gt", [])
+    if missing:
+        print(f"  WARNING        : {len(missing)} image(s) skipped, no gt file "
+              f"(e.g. {', '.join(missing[:3])})")
     if n:
         print(f"  heads per item : mean {counts.mean():.1f}, median {np.median(counts):.0f}, "
               f"min {counts.min():.0f}, max {counts.max():.0f}, total {counts.sum():.0f}")
@@ -119,12 +123,14 @@ def check_loader(name, root, split_train):
 
 def run(name, root, args, out_dir, expected=None):
     problems, sizes = [], []
-    for split in SPLITS[name]:
+    splits = args.splits or SPLITS[name]
+    for split in splits:
         n, p = check_split(name, root, split, args, out_dir)
         sizes.append(n)
         problems += p
-    problems += check_loader(name, root, "train")
-    if expected and args.limit is None:
+    if "train" in splits:
+        problems += check_loader(name, root, "train")
+    if expected and args.limit is None and args.splits is None:
         if tuple(sizes) != expected:
             print(f"\n[{name}] NOTE split sizes {tuple(sizes)} differ from the thesis {expected}")
     return problems
@@ -136,6 +142,8 @@ def main():
     ap.add_argument("--dry-run", action="store_true", help="check on synthetic data")
     ap.add_argument("--dataset", choices=list(SPLITS))
     ap.add_argument("--root")
+    ap.add_argument("--splits", nargs="+", default=None,
+                    help="only check these splits (e.g. --splits train)")
     ap.add_argument("--limit", type=int, default=None, help="images per split")
     ap.add_argument("--preview", type=int, default=0, help="overlays to save per split")
     ap.add_argument("--out", default="outputs/data_check")
