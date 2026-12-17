@@ -1,0 +1,17 @@
+# Table 5.3 row 2: first Hybrid CSRNet (rejected design).
+# Thesis test result: MAE 39.06, RMSE 70.25, PSNR 20.93, SSIM 0.5671
+base: _base.yaml
+name: arbeitsplatz_hybrid_csrnet
+model:
+  name: hybrid_csrnet
+  dilations: [1, 2, 3]
+  branch_channels: [512, 256, 128, 64]   # [A-07] widths not recorded
+loss:
+  name: mse
+  scale: 1000.0              # [A-09] thesis: "at least 20"
+  count_weight: 0.01
+data:
+  scale_range: null          # [A-06] scale augmentation was added in CSRNet++
+train:
+  epochs: 100                # [A-10] same as the first CSRNet++ runs
+  val_every: 5

@@ -1,0 +1,17 @@
+# Baseline CSRNet on JHU-CROWD++. Thesis test result: MAE 105.21, RMSE 366.89, PSNR 19.87, SSIM 0.49
+base: _base.yaml
+name: jhu_csrnet_baseline
+model:
+  name: csrnet
+loss:
+  name: mse
+  scale: 1000.0
+  count_weight: 0.0
+optim:
+  backbone_lr: 1.0e-5
+  new_layers_lr: 1.0e-5
+  warmup_epochs: 0
+  min_lr: 1.0e-5
+train:
+  epochs: 100                # [A-16] the baseline ran longer than CSRNet++
+  val_every: 5

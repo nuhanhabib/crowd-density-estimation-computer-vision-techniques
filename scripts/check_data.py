@@ -24,12 +24,11 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from crowdcount.data import build_dataloader, build_dataset  # noqa: E402
-from crowdcount.data.base import IMAGENET_MEAN, IMAGENET_STD  # noqa: E402
+from crowdcount.utils.viz import denormalize, overlay  # noqa: E402
 from crowdcount.data.synthetic import make_arbeitsplatz, make_jhu  # noqa: E402
 
 SPLITS = {"arbeitsplatz": ("train", "valid", "test"), "jhu": ("train", "val", "test")}
@@ -37,25 +36,9 @@ SPLITS = {"arbeitsplatz": ("train", "valid", "test"), "jhu": ("train", "val", "t
 EXPECTED = {"arbeitsplatz": (1299, 113, 214), "jhu": (2272, 500, 1600)}
 
 
-def _jet(x: np.ndarray) -> np.ndarray:
-    """Small jet colormap (values in [0, 1]) without matplotlib."""
-    r = np.clip(1.5 - np.abs(4 * x - 3), 0, 1)
-    g = np.clip(1.5 - np.abs(4 * x - 2), 0, 1)
-    b = np.clip(1.5 - np.abs(4 * x - 1), 0, 1)
-    return (np.stack([r, g, b], -1) * 255).astype(np.uint8)
-
-
 def save_preview(item, path: Path):
-    img = item["image"].clone()
-    for c in range(3):
-        img[c] = img[c] * IMAGENET_STD[c] + IMAGENET_MEAN[c]
-    img = (img.clamp(0, 1).permute(1, 2, 0).numpy() * 255).astype(np.uint8)
-    d = item["density"][0].numpy()
-    d = d / d.max() if d.max() > 0 else d
-    heat = Image.fromarray(_jet(d)).resize((img.shape[1], img.shape[0]), Image.BILINEAR)
-    out = Image.blend(Image.fromarray(img), heat, 0.5)
     path.parent.mkdir(parents=True, exist_ok=True)
-    out.save(path)
+    overlay(denormalize(item["image"]), item["density"][0].numpy()).save(path)
 
 
 def check_split(name, root, split, args, out_dir):

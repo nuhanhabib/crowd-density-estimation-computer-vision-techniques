@@ -32,7 +32,7 @@ See [docs/DATA.md](docs/DATA.md) for the density-map convention and augmentation
 ### Check the pipeline
 
 ```bash
-python -m pytest -q tests                                   # CPU unit tests
+python -m pytest -q tests                                   # CPU tests (about 2 min)
 python scripts/check_data.py --dry-run                      # synthetic data, no download
 python scripts/check_data.py --dataset arbeitsplatz --root data/arbeitsplatz --preview 3
 python scripts/check_data.py --dataset jhu --root data/jhu_crowd_v2.0 --cache-dir cache/jhu
@@ -49,12 +49,40 @@ for batch in train_loader:
     images, density, count = batch["image"], batch["density"], batch["count"]
 ```
 
+## Models, training and evaluation
+
+| Model | Config | Parameters |
+|---|---|---|
+| CSRNet (baseline) | `configs/arbeitsplatz/csrnet_baseline.yaml` | 16.26M |
+| First Hybrid CSRNet | `configs/arbeitsplatz/hybrid_csrnet.yaml` | 19.41M |
+| CSRNet++ (final) | `configs/arbeitsplatz/csrnetpp_final.yaml` | 16.36M (+0.097M) |
+| CSRNet++ (L1+SSIM+count) | `configs/arbeitsplatz/csrnetpp_l1_ssim_count.yaml` | 16.36M |
+| JHU-CROWD++ runs | `configs/jhu/*.yaml` | |
+
+```bash
+python scripts/count_params.py                                       # parameter check
+python scripts/train.py configs/arbeitsplatz/csrnetpp_final.yaml     # train (GPU)
+python scripts/eval.py --checkpoint runs/arbeitsplatz_csrnetpp_final/best.pt --split test
+python scripts/analyze.py --per-image runs/arbeitsplatz_csrnetpp_final/per_image_test.csv
+python scripts/infer.py --checkpoint runs/arbeitsplatz_csrnetpp_final/best.pt --images photo.jpg
+python scripts/run_ablation.py                                       # Table 5.3, all rows
+```
+
+Any config value can be changed from the command line, e.g.
+`--set data.root=/path/to/data train.epochs=50`. See [docs/TRAINING.md](docs/TRAINING.md)
+for the GPU workflow and [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md) for details that
+were not recorded and had to be assumed.
+
 ## Repository layout
 
 ```
-crowdcount/data/   density maps, transforms, Arbeitsplatz + JHU-CROWD++ datasets, loaders
-configs/data/      dataset settings
-scripts/           check_data.py
+crowdcount/data/     density maps, transforms, Arbeitsplatz + JHU-CROWD++ datasets, loaders
+crowdcount/models/   CSRNet, Hybrid CSRNet, CSRNet++ and shared blocks
+crowdcount/losses/   combined L1 + SSIM + count loss, MSE + count loss
+crowdcount/metrics/  thesis metric suite and statistical analysis
+crowdcount/engine/   trainer, scheduler, checkpoints
+configs/             dataset settings and one file per experiment
+scripts/             check_data, train, eval, analyze, infer, count_params, run_ablation
 tests/             CPU-only tests
 legacy/            the original CSRNet++ scripts, kept unchanged for reference
 docs/              notes on data and assumptions

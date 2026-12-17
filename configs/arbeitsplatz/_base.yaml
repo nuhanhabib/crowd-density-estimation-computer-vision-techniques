@@ -1,0 +1,27 @@
+# Shared settings for the Arbeitsplatz experiments (thesis Table 4.5).
+base: ../data/arbeitsplatz.yaml
+seed: 42                     # [A-03]
+device: auto
+model:
+  name: csrnetpp
+  pretrained: true           # ImageNet VGG-16 front-end
+loss:
+  name: combined
+  scale: 1000.0
+  ssim_weight: 0.0
+  count_weight: 0.001
+optim:
+  optimizer: adam
+  backbone_lr: 1.0e-5
+  new_layers_lr: 1.0e-4
+  weight_decay: 5.0e-4
+  warmup_epochs: 5
+  warmup_start_factor: 0.1
+  min_lr: 1.0e-6
+  grad_clip: 1.0
+train:
+  epochs: 30
+  val_every: 3
+  save_every: 10
+  log_every: 50
+  amp: false                 # [A-24] original runs were fp32
