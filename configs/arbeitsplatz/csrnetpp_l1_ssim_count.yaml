@@ -1,0 +1,11 @@
+# Table 5.3 row 3: CSRNet++ with L1 + SSIM + count loss ("Hybrid csrNet V3" run).
+# Original command: --epochs 100 --ssim-weight 0.05 --count-weight 0.5 --val-every 5
+# Thesis test result: MAE 38.50, RMSE 72.26, PSNR 10.54, SSIM 0.7258
+base: _base.yaml
+name: arbeitsplatz_csrnetpp_l1_ssim_count
+loss:
+  ssim_weight: 0.05
+  count_weight: 0.5
+train:
+  epochs: 100
+  val_every: 5

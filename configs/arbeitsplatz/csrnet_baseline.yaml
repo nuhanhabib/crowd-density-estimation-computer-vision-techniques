@@ -1,0 +1,20 @@
+# Table 5.3 row 1: baseline CSRNet.
+# Thesis test result: MAE 33.82, RMSE 64.18, PSNR 21.99, SSIM 0.6176
+base: _base.yaml
+name: arbeitsplatz_csrnet_baseline
+model:
+  name: csrnet
+loss:
+  name: mse
+  scale: 1000.0              # [A-04]
+  count_weight: 0.0
+optim:
+  backbone_lr: 1.0e-5        # [A-04] one learning rate for the whole network,
+  new_layers_lr: 1.0e-5      #        kept constant (no warm-up, min_lr = lr)
+  warmup_epochs: 0
+  min_lr: 1.0e-5
+data:
+  scale_range: null          # [A-06]
+train:
+  epochs: 100                # [A-04] not recorded
+  val_every: 5

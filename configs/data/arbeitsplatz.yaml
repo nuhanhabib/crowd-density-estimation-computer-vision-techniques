@@ -1,15 +1,16 @@
 # Arbeitsplatz (Roboflow COCO JSON export). Values match the final CSRNet++ run.
-dataset: arbeitsplatz
-root: data/arbeitsplatz          # contains train/ valid/ test/
-crop_size: 512
-downsample_ratio: 8
-density_mode: adaptive           # k=3, beta=0.3, sigma in [1, 20]
-num_crops: 9                     # random crops per training image per epoch
-scale_range: [0.8, 1.2]          # set to null for the CSRNet baseline [A-06]
-flip_prob: 0.5
-color_jitter: true
-max_image_side: 2048             # evaluation: longest side cap
-train_max_image_side: null       # the Arbeitsplatz run did not cap training images
-preserve_count: false            # thesis convention (zero-padded kernels)
-batch_size: 8
-num_workers: 4
+data:
+  dataset: arbeitsplatz
+  root: data/arbeitsplatz          # contains train/ valid/ test/
+  crop_size: 512
+  downsample_ratio: 8
+  density_mode: adaptive           # k=3, beta=0.3, sigma in [1, 20]
+  num_crops: 9                     # random crops per training image per epoch
+  scale_range: [0.8, 1.2]          # set to null for the CSRNet baseline [A-06]
+  flip_prob: 0.5
+  color_jitter: true
+  max_image_side: 2048             # evaluation: longest side cap
+  train_max_image_side: null       # the Arbeitsplatz run did not cap training images
+  preserve_count: false            # thesis convention (zero-padded kernels)
+  batch_size: 8
+  num_workers: 4

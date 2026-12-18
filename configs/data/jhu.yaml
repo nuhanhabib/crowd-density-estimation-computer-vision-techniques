@@ -1,16 +1,17 @@
 # JHU-CROWD++ v2.0 (official release layout).
-dataset: jhu
-root: data/jhu_crowd_v2.0        # contains train/ val/ test/ with images/ and gt/
-crop_size: 512
-downsample_ratio: 8
-density_mode: adaptive           # same kernel as Arbeitsplatz [A-13]
-num_crops: 9
-scale_range: [0.8, 1.2]
-flip_prob: 0.5
-color_jitter: true
-max_image_side: 2048             # [A-14]
-train_max_image_side: 2048       # [A-14]
-preserve_count: false
-cache_dir: cache/jhu             # cached evaluation density maps [A-13]
-batch_size: 8
-num_workers: 4
+data:
+  dataset: jhu
+  root: data/jhu_crowd_v2.0        # contains train/ val/ test/ with images/ and gt/
+  crop_size: 512
+  downsample_ratio: 8
+  density_mode: adaptive           # same kernel as Arbeitsplatz [A-13]
+  num_crops: 9
+  scale_range: null               # thesis Sec 4.3: scale augmentation only on Arbeitsplatz
+  flip_prob: 0.5
+  color_jitter: true
+  max_image_side: 2048             # [A-14]
+  train_max_image_side: 2048       # [A-14]
+  preserve_count: false
+  cache_dir: cache/jhu             # cached evaluation density maps [A-13]
+  batch_size: 8
+  num_workers: 4
