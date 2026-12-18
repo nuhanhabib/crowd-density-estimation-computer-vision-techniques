@@ -1,6 +1,20 @@
 # Training on the GPU machine
 
-## 1. Setup
+## Quick version
+
+```bash
+bash scripts/setup_gpu.sh --mamba        # once: venv, CUDA PyTorch, packages, tests
+source .venv/bin/activate
+tmux new -s thesis 'bash scripts/run_all.sh'   # every experiment + results table
+```
+
+`run_all.sh` checks the data, then trains, evaluates and analyses each thesis
+experiment in turn and finally writes `results/results.md` with every metric
+next to the thesis number. It can be started again after an interruption:
+finished runs are skipped and unfinished ones resume. The steps below do the
+same by hand.
+
+## 1. Setup (manual)
 
 ```bash
 git clone https://github.com/nuhanhabib/crowd-density-estimation-computer-vision-techniques.git
@@ -24,6 +38,9 @@ error instead of silently starting from random weights.
 
 ## 2. Suggested order (plan Step 5)
 
+0. Overfit check (a few minutes per model): each model must memorise 10 fixed crops.
+   `python scripts/overfit_check.py configs/arbeitsplatz/csrnetpp_final.yaml --set data.root=data/arbeitsplatz`
+   It prints PASS or FAIL. A FAIL means something is broken; do not start long runs.
 1. Quick check that everything runs on the GPU (a few minutes):
    `python scripts/train.py configs/arbeitsplatz/csrnetpp_final.yaml --set train.epochs=1 train.max_iters_per_epoch=50`
 2. Reproduce the final Arbeitsplatz CSRNet++ run (target test MAE 24.82):
@@ -46,6 +63,11 @@ error instead of silently starting from random weights.
 
 Long runs: start them inside `tmux` so they survive a closed terminal.
 Interrupted runs continue with `--resume runs/<name>/last.pt`.
+
+When the runs are evaluated, `python scripts/collect_results.py` builds
+`results/results.md` / `results.csv`: one row per run with MAE, RMSE, PSNR,
+SSIM (and the thesis value beside each) plus MAPE, NAE, GAME, R², r and the
+accuracy bands, ready for the thesis tables.
 
 ## 3. Outputs
 

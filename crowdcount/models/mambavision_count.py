@@ -8,8 +8,11 @@ predicts a density map and a scalar count" and nothing more, so:
 [ASSUMPTION A-12] Head:
   * density branch: features after stages 1, 2 and 4 (strides 8, 16, 32)
     -> 1x1 lateral convs to 128 ch -> top-down upsample-and-add (FPN style)
-    -> 3x3 conv, BN, ReLU -> 3x3 conv 128->64, ReLU -> 1x1 conv -> ReLU,
-    giving a stride-8 map like the CSRNet models;
+    -> 3x3 conv, BN, ReLU -> 3x3 conv 128->64, ReLU -> 1x1 conv (linear
+    output, as in the original CSRNet; a final ReLU here stopped learning in
+    the overfit check because the sparse L1 target pushed every output
+    below zero within a few steps), giving a stride-8 map like the CSRNet
+    models;
   * count branch: global average pool of the last stage -> MLP 640-256-1,
     predicting log(1 + count).
   In training the model returns (density, log_count) and the loss adds
@@ -91,7 +94,7 @@ class MambaVisionCount(nn.Module):
                                                  align_corners=False)
         p = self.lateral[0](f8) + F.interpolate(p, size=f8.shape[-2:], mode="bilinear",
                                                 align_corners=False)
-        density = torch.relu(self.density_head(self.smooth(p)))
+        density = self.density_head(self.smooth(p))
         density = density[..., : H // 8, : W // 8]
         if self.training:
             return density, self.count_head(f32).squeeze(1)
