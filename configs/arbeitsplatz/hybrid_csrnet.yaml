@@ -5,7 +5,7 @@ name: arbeitsplatz_hybrid_csrnet
 model:
   name: hybrid_csrnet
   dilations: [1, 2, 3]
-  branch_channels: [512, 256, 128, 64]   # [A-07] widths not recorded
+  branch_channels: [512, 304, 128, 64]   # [A-07] chosen to give +4M parameters
 loss:
   name: mse
   scale: 1000.0              # [A-09] thesis: "at least 20"

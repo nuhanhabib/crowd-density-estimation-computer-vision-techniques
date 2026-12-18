@@ -11,10 +11,11 @@ Details the thesis, slides and run logs do not record. Each is marked
 | A-04 | Baseline optimiser, LR, epochs, loss scale | Adam, one constant LR 1e-5, batch 8, same crops, MSE x 1000, 100 epochs | configs/*/csrnet_baseline.yaml |
 | A-05 | Baseline head init / output ReLU | 1x1 conv, N(0, 0.01), no output ReLU (original CSRNet) | models/csrnet.py |
 | A-06 | Scale augmentation on baseline / Hybrid? | No (added in CSRNet++) | configs |
-| A-07 | Hybrid branch widths | 3 branches 512-256-128-64 at dilation 1/2/3, concat, 1x1 to 64: 19.41M total (+3.14M; thesis "about +4M, about 20M") | models/hybrid_csrnet.py |
+| A-07 | Hybrid branch widths (not in the thesis) | 3 branches 512-304-128-64 at dilation 1/2/3, concat, 1x1 to 64: 20.24M total, +3.97M (thesis: "about 20M, about +4M") | models/hybrid_csrnet.py |
 | A-09 | Hybrid loss scale | 1000 (thesis: "at least 20") | configs/arbeitsplatz/hybrid_csrnet.yaml |
 | A-10 | Hybrid epochs / LR | 100 epochs, LR 1e-5 / 1e-4, warm-up + cosine | same |
-| A-11, A-12 | MambaVision-Count variant and head | Not built yet: needs confirmation | - |
+| A-11 | MambaVision variant (not in the thesis) | MambaVision-T, ImageNet-1K weights (NVlabs) | models/mambavision_count.py |
+| A-12 | MambaVision-Count dual-branch head (not in the thesis) | Density branch: FPN-style decoder on stride 8/16/32 features to a stride-8 map. Count branch: pooled last stage, MLP, predicts log(1 + count), L1 loss weight 1. Evaluation uses the density-map sum like every other model. AdamW, batch 4 (Table 4.5) | same, configs/*/mambavision_count.yaml |
 | A-13 | JHU density maps | Same kernel as Arbeitsplatz; evaluation maps cached | data/jhu.py |
 | A-14 | JHU image size | Longest side capped at 2048 px for training and evaluation | configs/data/jhu.yaml |
 | A-16 | JHU epochs | CSRNet++ 30, baseline 100 | configs/jhu/*.yaml |

@@ -31,6 +31,18 @@ error instead of silently starting from random weights.
    then `python scripts/eval.py --checkpoint runs/arbeitsplatz_csrnetpp_final/best.pt --split test`
 3. Baseline, Hybrid and the L1+SSIM+count row: `python scripts/run_ablation.py`
 4. JHU-CROWD++: `configs/jhu/csrnet_baseline.yaml`, `configs/jhu/csrnetpp.yaml`
+5. MambaVision-Count (JHU): `configs/jhu/mambavision_count.yaml`. It needs two
+   extra packages that build CUDA code, so install them on the GPU machine:
+
+   ```bash
+   pip install mamba-ssm --no-build-isolation   # needs the CUDA toolkit (nvcc)
+   pip install mambavision --no-deps einops timm
+   ```
+
+   Without `mamba-ssm` the model still runs, using a plain PyTorch version of
+   the scan that is far too slow for real training (it is what the CPU tests
+   use). The training log prints a warning in that case. The MambaVision-T
+   ImageNet weights are downloaded from Hugging Face on first use.
 
 Long runs: start them inside `tmux` so they survive a closed terminal.
 Interrupted runs continue with `--resume runs/<name>/last.pt`.

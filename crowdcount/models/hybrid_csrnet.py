@@ -5,11 +5,11 @@ parallel dilated back-end branches (dilation 1, 2, 3) -> concat -> 1x1 fuse
 to 64 channels -> 1x1 output conv. No residual connection and no BatchNorm
 in the new layers (Table 4.3).
 
-[ASSUMPTION A-07] The branch widths are not recorded. Each branch uses
-512 -> 256 -> 128 -> 64 (dilation d), which gives about 19.4M parameters in
-total, i.e. about +3.2M over the baseline; the thesis reports "approximately
-20 million (approximately four million more than the baseline)". The widths
-are a constructor argument so they can be changed once confirmed.
+[ASSUMPTION A-07] The thesis does not give the branch widths. Each branch
+uses 512 -> 304 -> 128 -> 64 (dilation d), chosen so the model has 20.24M
+parameters, +3.97M over the baseline, matching the thesis ("approximately
+20 million, approximately four million more than the baseline"). The widths
+are a constructor argument and a config value.
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ from .blocks import CBAM, dilated_backend, init_normal, vgg16_frontend
 class HybridCSRNet(nn.Module):
     def __init__(self, pretrained: bool = True,
                  dilations: Sequence[int] = (1, 2, 3),
-                 branch_channels: Sequence[int] = (512, 256, 128, 64),
+                 branch_channels: Sequence[int] = (512, 304, 128, 64),
                  output_relu: bool = False):
         super().__init__()
         self.frontend = vgg16_frontend(pretrained)

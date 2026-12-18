@@ -13,14 +13,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from crowdcount.models import MODELS, build_model, count_parameters  # noqa: E402
 
 THESIS = {"csrnet": "16.26M", "hybrid_csrnet": "~20M (about +4M)",
-          "csrnetpp": "16.36M (+0.098M)"}
+          "csrnetpp": "16.36M (+0.098M)", "mambavision_count": "not stated"}
 
 
 def main():
     base = None
     print(f"{'model':15s} {'total':>10s} {'vs CSRNet':>11s}   thesis")
     for name in MODELS:
-        p = count_parameters(build_model(name, pretrained=False))["total"]
+        try:
+            p = count_parameters(build_model(name, pretrained=False))["total"]
+        except ImportError as e:
+            print(f"{name:15s} skipped ({e})")
+            continue
         base = p if name == "csrnet" else base
         delta = f"{(p - base) / 1e6:+.4f}M" if base is not None else ""
         print(f"{name:15s} {p / 1e6:9.4f}M {delta:>11s}   {THESIS.get(name, '')}")

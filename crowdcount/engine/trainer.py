@@ -68,6 +68,8 @@ class Trainer:
         mcfg = dict(cfg["model"])
         self.model = build_model(mcfg.pop("name"), **mcfg).to(self.device)
         lcfg = dict(cfg["loss"])
+        # weight of the scalar-count branch (dual-head models such as MambaVision-Count)
+        self.count_head_weight = lcfg.pop("count_head_weight", 1.0)
         self.loss_fn = build_loss(lcfg.pop("name"), **lcfg)
         ocfg = cfg.get("optim", {})
         groups = get_param_groups(self.model, ocfg.get("backbone_lr", 1e-5),
@@ -144,8 +146,16 @@ class Trainer:
             images = batch["image"].to(self.device, non_blocking=True)
             gt = batch["density"].to(self.device, non_blocking=True)
             with torch.autocast(self.device.type, enabled=self.amp):
-                pred = self.model(images)
-            loss, parts = self.loss_fn(pred.float(), gt)
+                out = self.model(images)
+            log_count = None
+            if isinstance(out, tuple):  # dual-head model: (density, log(1 + count))
+                out, log_count = out
+            loss, parts = self.loss_fn(out.float(), gt)
+            if log_count is not None:
+                target = torch.log1p(gt.sum(dim=(1, 2, 3)))
+                head = (log_count.float() - target).abs().mean()
+                loss = loss + self.count_head_weight * head
+                parts = {**parts, "count_head": head.item()}
             if not torch.isfinite(loss):
                 raise FloatingPointError(f"non-finite loss at epoch {epoch} step {step}")
             self.optimizer.zero_grad(set_to_none=True)

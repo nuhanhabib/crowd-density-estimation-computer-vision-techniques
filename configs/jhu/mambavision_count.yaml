@@ -1,0 +1,15 @@
+# MambaVision-Count on JHU-CROWD++ (comparison model, thesis Sec 4.9).
+# Thesis test result: MAE 137.78, RMSE 464.73, PSNR 20.19, SSIM 0.5906
+# Needs: pip install mambavision mamba-ssm (CUDA). See docs/TRAINING.md.
+base: _base.yaml
+name: jhu_mambavision_count
+model:
+  name: mambavision_count
+  variant: mamba_vision_T        # [A-11]
+  decoder_channels: 128          # [A-12]
+loss:
+  count_head_weight: 1.0         # [A-12] L1 on log(1 + count) of the scalar head
+optim:
+  optimizer: adamw               # Table 4.5: Adam / AdamW
+data:
+  batch_size: 4                  # Table 4.5: batch 4 for MambaVision-Count

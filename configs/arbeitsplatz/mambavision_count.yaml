@@ -1,0 +1,14 @@
+# MambaVision-Count on Arbeitsplatz (not reported in the thesis tables; the
+# thesis notes it over-fitted the smaller dataset). Same settings as JHU.
+base: _base.yaml
+name: arbeitsplatz_mambavision_count
+model:
+  name: mambavision_count
+  variant: mamba_vision_T
+  decoder_channels: 128
+loss:
+  count_head_weight: 1.0
+optim:
+  optimizer: adamw
+data:
+  batch_size: 4
