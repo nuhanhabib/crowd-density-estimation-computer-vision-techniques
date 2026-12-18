@@ -23,6 +23,8 @@ predicts a density map and a scalar count" and nothing more, so:
 
 from __future__ import annotations
 
+import argparse
+import contextlib
 from pathlib import Path
 
 import torch
@@ -35,14 +37,23 @@ from .selective_scan import ensure_selective_scan
 WEIGHTS_DIR = Path.home() / ".cache" / "crowdcount"
 
 
+def _allow_checkpoint_args():
+    """The released weights file also stores its training arguments (an
+    ``argparse.Namespace``), which PyTorch 2.6+ refuses to load by default.
+    Allow only that type, so the safe ``weights_only`` loading stays on."""
+    safe_globals = getattr(torch.serialization, "safe_globals", None)
+    return safe_globals([argparse.Namespace]) if safe_globals else contextlib.nullcontext()
+
+
 def _build_backbone(variant: str, pretrained: bool):
     ensure_selective_scan()
     from mambavision.models import mamba_vision as mv  # imported lazily
 
     WEIGHTS_DIR.mkdir(parents=True, exist_ok=True)
     try:
-        net = getattr(mv, variant)(pretrained=pretrained,
-                                   model_path=str(WEIGHTS_DIR / f"{variant}.pth.tar"))
+        with _allow_checkpoint_args():
+            net = getattr(mv, variant)(pretrained=pretrained,
+                                       model_path=str(WEIGHTS_DIR / f"{variant}.pth.tar"))
     except Exception as e:
         if pretrained:
             raise RuntimeError(f"Could not load ImageNet weights for {variant} ({e}). "
