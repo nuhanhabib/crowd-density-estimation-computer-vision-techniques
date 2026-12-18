@@ -66,8 +66,12 @@ def test_param_groups_cover_every_parameter_once(models):
         assert {g["lr"] for g in groups if g["name"] == "backbone"} == {1e-5}
 
 
-def test_mambavision_count_cpu():
+def test_mambavision_count_cpu(monkeypatch):
     _need_mambavision()
+    # an installed mamba-ssm only runs on the GPU, so use the reference scan here
+    import mambavision.models.mamba_vision as mv
+    from crowdcount.models.selective_scan import selective_scan_ref
+    monkeypatch.setattr(mv, "selective_scan_fn", selective_scan_ref)
     torch.manual_seed(0)
     m = build_model("mambavision_count", pretrained=False)
     p = count_parameters(m)
