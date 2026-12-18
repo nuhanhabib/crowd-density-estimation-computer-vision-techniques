@@ -14,16 +14,39 @@ next to the thesis number. It can be started again after an interruption:
 finished runs are skipped and unfinished ones resume. The steps below do the
 same by hand.
 
+## Short sessions and power cuts
+
+```bash
+BACKUP_DIR=/mnt/d/thesis_backup bash scripts/session.sh
+```
+
+`session.sh` continues the experiments where they stopped. It can be stopped at
+any moment, also by a power cut; at most the epoch in progress is lost. While it
+runs, it pushes logs, metrics and figures to the branch `results/training-logs`
+every 30 minutes and, with `BACKUP_DIR`, copies the checkpoints there (they are
+too large for GitHub). `python scripts/progress.py` shows how far each run is.
+
+Every epoch is seeded by its number, so a resumed run sees the same batches and
+crops as an uninterrupted one. If `last.pt` is damaged, the run continues from
+`last_prev.pt`, one epoch earlier. If both are damaged, copy `last.pt` back from
+the backup folder.
+
 ## 1. Setup (manual)
 
 ```bash
 git clone https://github.com/nuhanhabib/crowd-density-estimation-computer-vision-techniques.git
 cd crowd-density-estimation-computer-vision-techniques
 python -m venv .venv && source .venv/bin/activate
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121   # match your CUDA
+pip install torch==2.9.1 torchvision==0.24.1 --index-url https://download.pytorch.org/whl/cu128
 pip install -r requirements.txt
 python -m pytest -q tests
 ```
+
+RTX 50 cards need a CUDA 12.8 (or newer) PyTorch build and `mamba-ssm` 2.2.6 or
+newer; the versions above also run on older RTX cards. The CUDA toolkit used to
+build `mamba-ssm` must have the same version as the PyTorch build. On Windows,
+use WSL2 with Ubuntu and keep the repository and the data inside the Linux file
+system, because reading them from `/mnt/c` is slow.
 
 Put the datasets under `data/` (see the README) and check them:
 
@@ -52,8 +75,10 @@ error instead of silently starting from random weights.
    extra packages that build CUDA code, so install them on the GPU machine:
 
    ```bash
-   pip install mamba-ssm --no-build-isolation   # needs the CUDA toolkit (nvcc)
-   pip install mambavision --no-deps einops timm
+   export CUDA_HOME=/usr/local/cuda-12.8 PATH=/usr/local/cuda-12.8/bin:$PATH
+   pip install einops timm==1.0.15 transformers==4.50.0 "setuptools<81" packaging ninja
+   MAMBA_FORCE_BUILD=TRUE pip install mamba-ssm==2.2.6.post3 --no-build-isolation
+   pip install mambavision==1.2.0 --no-deps
    ```
 
    Without `mamba-ssm` the model still runs, using a plain PyTorch version of
@@ -62,7 +87,7 @@ error instead of silently starting from random weights.
    ImageNet weights are downloaded from Hugging Face on first use.
 
 Long runs: start them inside `tmux` so they survive a closed terminal.
-Interrupted runs continue with `--resume runs/<name>/last.pt`.
+Interrupted runs continue with `--run-dir runs/<name> --resume auto`.
 
 When the runs are evaluated, `python scripts/collect_results.py` builds
 `results/results.md` / `results.csv`: one row per run with MAE, RMSE, PSNR,
