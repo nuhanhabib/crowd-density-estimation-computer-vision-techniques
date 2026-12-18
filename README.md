@@ -67,6 +67,9 @@ python scripts/eval.py --checkpoint runs/arbeitsplatz_csrnetpp_final/best.pt --s
 python scripts/analyze.py --per-image runs/arbeitsplatz_csrnetpp_final/per_image_test.csv
 python scripts/infer.py --checkpoint runs/arbeitsplatz_csrnetpp_final/best.pt --images photo.jpg
 python scripts/run_ablation.py                                       # Table 5.3, all rows
+python scripts/overfit_check.py configs/arbeitsplatz/csrnetpp_final.yaml   # sanity check
+python scripts/collect_results.py                                    # results table vs thesis
+bash scripts/run_all.sh                                              # everything, in order
 ```
 
 Any config value can be changed from the command line, e.g.
@@ -83,7 +86,8 @@ crowdcount/losses/   combined L1 + SSIM + count loss, MSE + count loss
 crowdcount/metrics/  thesis metric suite and statistical analysis
 crowdcount/engine/   trainer, scheduler, checkpoints
 configs/             dataset settings and one file per experiment
-scripts/             check_data, train, eval, analyze, infer, count_params, run_ablation
+scripts/             check_data, train, eval, analyze, infer, count_params, run_ablation,
+                     overfit_check, collect_results, setup_gpu.sh, run_all.sh
 tests/             CPU-only tests
 legacy/            the original CSRNet++ scripts, kept unchanged for reference
 docs/              notes on data and assumptions

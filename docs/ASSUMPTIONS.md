@@ -15,7 +15,7 @@ Details the thesis, slides and run logs do not record. Each is marked
 | A-09 | Hybrid loss scale | 1000 (thesis: "at least 20") | configs/arbeitsplatz/hybrid_csrnet.yaml |
 | A-10 | Hybrid epochs / LR | 100 epochs, LR 1e-5 / 1e-4, warm-up + cosine | same |
 | A-11 | MambaVision variant (not in the thesis) | MambaVision-T, ImageNet-1K weights (NVlabs) | models/mambavision_count.py |
-| A-12 | MambaVision-Count dual-branch head (not in the thesis) | Density branch: FPN-style decoder on stride 8/16/32 features to a stride-8 map. Count branch: pooled last stage, MLP, predicts log(1 + count), L1 loss weight 1. Evaluation uses the density-map sum like every other model. AdamW, batch 4 (Table 4.5) | same, configs/*/mambavision_count.yaml |
+| A-12 | MambaVision-Count dual-branch head (not in the thesis) | Density branch: FPN-style decoder on stride 8/16/32 features to a stride-8 map, linear output (a final ReLU stopped learning in the overfit check). Count branch: pooled last stage, MLP, predicts log(1 + count), L1 loss weight 1. Evaluation uses the density-map sum like every other model. AdamW, batch 4 (Table 4.5) | same, configs/*/mambavision_count.yaml |
 | A-13 | JHU density maps | Same kernel as Arbeitsplatz; evaluation maps cached | data/jhu.py |
 | A-14 | JHU image size | Longest side capped at 2048 px for training and evaluation | configs/data/jhu.yaml |
 | A-16 | JHU epochs | CSRNet++ 30, baseline 100 | configs/jhu/*.yaml |

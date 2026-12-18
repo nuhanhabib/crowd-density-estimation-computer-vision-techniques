@@ -47,6 +47,8 @@ def test_train_eval_infer_analyze(tmp_path, config):
     m = json.loads((run / "metrics_test.json").read_text())["metrics"]
     assert m["n_images"] == 3 and m["mae"] >= 0
     _run(ROOT / "scripts/analyze.py", "--per-image", run / "per_image_test.csv")
+    _run(ROOT / "scripts/collect_results.py", "--runs", run, "--out", tmp_path / "res")
+    assert "MAE" in (tmp_path / "res" / "results.md").read_text()
     assert (run / "analysis" / "scatter.png").exists()
     _run(ROOT / "scripts/infer.py", "--checkpoint", run / "best.pt",
          "--images", data / "test", "--out", tmp_path / "inf")
@@ -59,3 +61,11 @@ def _need_mambavision():
     from crowdcount.models.selective_scan import ensure_selective_scan
     ensure_selective_scan()
     pytest.importorskip("mambavision")
+
+
+def test_overfit_check_runs(tmp_path):
+    data = tmp_path / "data"
+    make_arbeitsplatz(data, specs=[(160, 160, 30), (160, 160, 12)], splits=("train",))
+    _run(ROOT / "scripts/overfit_check.py", ROOT / "configs/arbeitsplatz/csrnetpp_final.yaml",
+         "--images", 2, "--crop", 64, "--steps", 2, "--target-ratio", 100,
+         "--set", f"data.root={data}", "model.pretrained=false")

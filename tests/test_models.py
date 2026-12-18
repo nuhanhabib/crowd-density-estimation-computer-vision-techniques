@@ -75,7 +75,6 @@ def test_mambavision_count_cpu():
     m.train()
     density, log_count = m(torch.randn(2, 3, 96, 128))
     assert density.shape == (2, 1, 12, 16) and log_count.shape == (2,)
-    assert (density >= 0).all()
     (density.sum() + log_count.sum()).backward()
     assert all(q.grad is not None for q in m.count_head.parameters())
     m.eval()
