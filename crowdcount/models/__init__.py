@@ -8,18 +8,25 @@ from .csrnet import CSRNet
 from .csrnetpp import CSRNetPP
 from .hybrid_csrnet import HybridCSRNet
 
+def _mambavision_count(**kwargs):
+    from .mambavision_count import MambaVisionCount  # needs the mambavision package
+    return MambaVisionCount(**kwargs)
+
+
 MODELS = {
     "csrnet": CSRNet,
     "hybrid_csrnet": HybridCSRNet,
     "csrnetpp": CSRNetPP,
+    "mambavision_count": _mambavision_count,
 }
 
 
 def build_model(name: str, **kwargs) -> nn.Module:
     try:
-        return MODELS[name.lower()](**kwargs)
+        factory = MODELS[name.lower()]
     except KeyError:
         raise ValueError(f"unknown model {name!r}; choose from {list(MODELS)}")
+    return factory(**kwargs)
 
 
 def get_param_groups(model: nn.Module, backbone_lr: float, new_layers_lr: float,

@@ -54,9 +54,10 @@ for batch in train_loader:
 | Model | Config | Parameters |
 |---|---|---|
 | CSRNet (baseline) | `configs/arbeitsplatz/csrnet_baseline.yaml` | 16.26M |
-| First Hybrid CSRNet | `configs/arbeitsplatz/hybrid_csrnet.yaml` | 19.41M |
+| First Hybrid CSRNet | `configs/arbeitsplatz/hybrid_csrnet.yaml` | 20.24M (+3.97M) |
 | CSRNet++ (final) | `configs/arbeitsplatz/csrnetpp_final.yaml` | 16.36M (+0.097M) |
 | CSRNet++ (L1+SSIM+count) | `configs/arbeitsplatz/csrnetpp_l1_ssim_count.yaml` | 16.36M |
+| MambaVision-Count | `configs/jhu/mambavision_count.yaml` | 31.68M |
 | JHU-CROWD++ runs | `configs/jhu/*.yaml` | |
 
 ```bash
@@ -77,7 +78,7 @@ were not recorded and had to be assumed.
 
 ```
 crowdcount/data/     density maps, transforms, Arbeitsplatz + JHU-CROWD++ datasets, loaders
-crowdcount/models/   CSRNet, Hybrid CSRNet, CSRNet++ and shared blocks
+crowdcount/models/   CSRNet, Hybrid CSRNet, CSRNet++, MambaVision-Count and shared blocks
 crowdcount/losses/   combined L1 + SSIM + count loss, MSE + count loss
 crowdcount/metrics/  thesis metric suite and statistical analysis
 crowdcount/engine/   trainer, scheduler, checkpoints

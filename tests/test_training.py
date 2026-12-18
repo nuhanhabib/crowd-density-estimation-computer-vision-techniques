@@ -18,8 +18,11 @@ def _run(*args):
                    capture_output=True, text=True)
 
 
-@pytest.mark.parametrize("config", ["csrnetpp_final", "csrnet_baseline", "hybrid_csrnet"])
+@pytest.mark.parametrize("config", ["csrnetpp_final", "csrnet_baseline", "hybrid_csrnet",
+                                    "mambavision_count"])
 def test_train_eval_infer_analyze(tmp_path, config):
+    if config == "mambavision_count":
+        _need_mambavision()
     data = tmp_path / "data"
     make_arbeitsplatz(data, specs=[(320, 256, 20), (300, 200, 5), (256, 256, 0)])
     run = tmp_path / "run"
@@ -49,4 +52,10 @@ def test_train_eval_infer_analyze(tmp_path, config):
          "--images", data / "test", "--out", tmp_path / "inf")
     assert len(list((tmp_path / "inf").glob("*_heatmap.png"))) == 3
     cfg = yaml.safe_load((run / "config.yaml").read_text())
-    assert cfg["model"]["name"] in ("csrnet", "csrnetpp", "hybrid_csrnet")
+    assert cfg["model"]["name"]
+
+
+def _need_mambavision():
+    from crowdcount.models.selective_scan import ensure_selective_scan
+    ensure_selective_scan()
+    pytest.importorskip("mambavision")

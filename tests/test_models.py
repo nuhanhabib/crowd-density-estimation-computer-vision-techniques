@@ -36,7 +36,8 @@ def test_parameter_counts_match_thesis(models):
     assert abs(base / 1e6 - 16.26) < 0.01           # thesis Sec 4.5
     assert abs((pp - base) / 1e6 - 0.098) < 0.002   # thesis: +0.098M
     assert abs(pp / 1e6 - 16.36) < 0.01
-    assert 3.0 < (hy - base) / 1e6 < 5.0            # thesis: about +4M [A-07]
+    assert abs((hy - base) / 1e6 - 4.0) < 0.1       # thesis: about +4M [A-07]
+    assert abs(hy / 1e6 - 20.0) < 0.5              # thesis: about 20M
     m = models["csrnetpp"]
     assert sum(p.numel() for p in m.cbam.parameters()) == 610
 
@@ -63,3 +64,41 @@ def test_param_groups_cover_every_parameter_once(models):
         ids = [id(p) for g in groups for p in g["params"]]
         assert len(ids) == len(set(ids)) == len(list(m.parameters()))
         assert {g["lr"] for g in groups if g["name"] == "backbone"} == {1e-5}
+
+
+def test_mambavision_count_cpu():
+    _need_mambavision()
+    torch.manual_seed(0)
+    m = build_model("mambavision_count", pretrained=False)
+    p = count_parameters(m)
+    assert 30e6 < p["backbone"] < 33e6  # MambaVision-T without classifier
+    m.train()
+    density, log_count = m(torch.randn(2, 3, 96, 128))
+    assert density.shape == (2, 1, 12, 16) and log_count.shape == (2,)
+    assert (density >= 0).all()
+    (density.sum() + log_count.sum()).backward()
+    assert all(q.grad is not None for q in m.count_head.parameters())
+    m.eval()
+    with torch.no_grad():
+        assert m(torch.randn(1, 3, 104, 136)).shape == (1, 1, 13, 17)  # padded inside
+
+
+def test_reference_selective_scan_matches_loop():
+    from crowdcount.models.selective_scan import selective_scan_ref
+    torch.manual_seed(0)
+    b, d, n, L = 1, 3, 4, 5
+    u, delta = torch.randn(b, d, L), torch.rand(b, d, L)
+    A, B, C, D = -torch.rand(d, n), torch.randn(b, n, L), torch.randn(b, n, L), torch.randn(d)
+    y = selective_scan_ref(u, delta, A, B, C, D)
+    # direct scalar recurrence
+    h = torch.zeros(d, n)
+    for t in range(L):
+        h = torch.exp(delta[0, :, t, None] * A) * h + delta[0, :, t, None] * B[0, :, t] * u[0, :, t, None]
+        yt = (h * C[0, :, t]).sum(-1) + D * u[0, :, t]
+        assert torch.allclose(y[0, :, t], yt, atol=1e-5)
+
+
+def _need_mambavision():
+    from crowdcount.models.selective_scan import ensure_selective_scan
+    ensure_selective_scan()
+    pytest.importorskip("mambavision")
