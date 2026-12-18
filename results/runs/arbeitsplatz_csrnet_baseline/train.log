@@ -1,0 +1,28 @@
+run dir: runs/arbeitsplatz_csrnet_baseline
+device: cuda  amp: False
+model: csrnet  params: total 16.2635M, new 0.0001M
+train items: 11691  val images: 113
+[epoch   1 | step    50/1461] loss=10.3382 mse=0.0103 count=121.7794 (21.4 img/s)
+[epoch   1 | step   100/1461] loss=7.5362 mse=0.0075 count=93.1582 (22.0 img/s)
+[epoch   1 | step   150/1461] loss=6.4749 mse=0.0065 count=77.8156 (22.2 img/s)
+[epoch   1 | step   200/1461] loss=6.0739 mse=0.0061 count=74.1724 (22.3 img/s)
+[epoch   1 | step   250/1461] loss=5.5938 mse=0.0056 count=68.2520 (22.3 img/s)
+[epoch   1 | step   300/1461] loss=5.3536 mse=0.0054 count=65.1617 (22.4 img/s)
+[epoch   1 | step   350/1461] loss=5.2715 mse=0.0053 count=63.8017 (22.4 img/s)
+[epoch   1 | step   400/1461] loss=5.0966 mse=0.0051 count=62.5944 (22.4 img/s)
+[epoch   1 | step   450/1461] loss=4.9726 mse=0.0050 count=62.4174 (22.4 img/s)
+[epoch   1 | step   500/1461] loss=4.8435 mse=0.0048 count=60.9661 (22.4 img/s)
+[epoch   1 | step   550/1461] loss=4.7648 mse=0.0048 count=59.6551 (22.4 img/s)
+[epoch   1 | step   600/1461] loss=4.6919 mse=0.0047 count=58.8355 (22.5 img/s)
+[epoch   1 | step   650/1461] loss=4.5730 mse=0.0046 count=57.2132 (22.5 img/s)
+[epoch   1 | step   700/1461] loss=4.4651 mse=0.0045 count=56.2790 (22.5 img/s)
+[epoch   1 | step   750/1461] loss=4.3643 mse=0.0044 count=55.1494 (22.5 img/s)
+[epoch   1 | step   800/1461] loss=4.2940 mse=0.0043 count=54.4267 (22.5 img/s)
+[epoch   1 | step   850/1461] loss=4.2194 mse=0.0042 count=53.5397 (22.5 img/s)
+[epoch   1 | step   900/1461] loss=4.1929 mse=0.0042 count=53.0624 (22.5 img/s)
+[epoch   1 | step   950/1461] loss=4.2013 mse=0.0042 count=52.8361 (22.5 img/s)
+[epoch   1 | step  1000/1461] loss=4.1753 mse=0.0042 count=52.5894 (22.5 img/s)
+[epoch   1 | step  1050/1461] loss=4.1449 mse=0.0041 count=52.3670 (22.5 img/s)
+[epoch   1 | step  1100/1461] loss=4.1403 mse=0.0041 count=52.1774 (22.5 img/s)
+[epoch   1 | step  1150/1461] loss=4.1114 mse=0.0041 count=51.8243 (22.5 img/s)
+[epoch   1 | step  1200/1461] loss=4.0620 mse=0.0041 count=51.2554 (22.5 img/s)
