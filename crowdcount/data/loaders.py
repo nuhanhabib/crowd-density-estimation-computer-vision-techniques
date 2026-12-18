@@ -55,10 +55,11 @@ def build_dataloader(name: str, root: str, split: str = "train",
     g = torch.Generator()
     g.manual_seed(seed)
     if ds.is_train:
+        # no persistent workers: they are seeded again from ``g`` every epoch,
+        # which the trainer needs to resume with the same random crops
         return DataLoader(ds, batch_size=batch_size, shuffle=True,
                           num_workers=num_workers, pin_memory=pin_memory,
                           drop_last=True, collate_fn=collate_train,
-                          worker_init_fn=_seed_worker, generator=g,
-                          persistent_workers=num_workers > 0)
+                          worker_init_fn=_seed_worker, generator=g)
     return DataLoader(ds, batch_size=1, shuffle=False, num_workers=num_workers,
                       pin_memory=pin_memory, collate_fn=collate_eval)

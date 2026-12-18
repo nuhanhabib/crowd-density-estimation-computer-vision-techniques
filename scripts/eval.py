@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -78,14 +79,21 @@ def main():
 
     out = Path(args.out) if args.out else Path(args.checkpoint).parent
     out.mkdir(parents=True, exist_ok=True)
-    with open(out / f"metrics_{split}.json", "w") as f:
-        json.dump({"dataset": name, "split": split, "model": cfg["model"]["name"],
-                   "checkpoint": str(args.checkpoint), "metrics": metrics}, f, indent=2)
     with open(out / f"per_image_{split}.csv", "w", newline="") as f:
         cols = ["name"] + [k for k in rows[0] if k != "name"]
         w = csv.DictWriter(f, fieldnames=cols)
         w.writeheader()
         w.writerows(rows)
+        f.flush()
+        os.fsync(f.fileno())
+    # run_all.sh takes this file as "finished": write it last and in one step
+    tmp = out / f"metrics_{split}.json.tmp"
+    with open(tmp, "w") as f:
+        json.dump({"dataset": name, "split": split, "model": cfg["model"]["name"],
+                   "checkpoint": str(args.checkpoint), "metrics": metrics}, f, indent=2)
+        f.flush()
+        os.fsync(f.fileno())
+    tmp.replace(out / f"metrics_{split}.json")
 
     print(f"\n{'=' * 60}\n  {cfg['model']['name']} on {name}/{split} "
           f"({metrics['n_images']} images)\n{'=' * 60}")

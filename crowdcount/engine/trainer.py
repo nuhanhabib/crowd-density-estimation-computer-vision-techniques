@@ -21,7 +21,7 @@ from ..losses import build_loss
 from ..metrics import evaluate_model
 from ..models import build_model, count_parameters, get_param_groups
 from ..utils import env_info, save_config, set_seed
-from .checkpoint import load_checkpoint, save_checkpoint
+from .checkpoint import load_checkpoint, load_latest_checkpoint, save_checkpoint
 from .scheduler import build_scheduler
 
 
@@ -45,7 +45,9 @@ class Trainer:
         self.run_dir.mkdir(parents=True, exist_ok=True)
         self.log_file = open(self.run_dir / "train.log", "a")
         tcfg = cfg.get("train", {})
-        set_seed(cfg.get("seed", 42), tcfg.get("deterministic", False))
+        self.seed = cfg.get("seed", 42)
+        self.deterministic = tcfg.get("deterministic", False)
+        set_seed(self.seed, self.deterministic)
         self.device = pick_device(cfg.get("device", "auto"))
 
         # ---- data ----------------------------------------------------
@@ -115,16 +117,48 @@ class Trainer:
         self.log_file.flush()
 
     def _resume(self, path):
-        ckpt = load_checkpoint(path, self.device)
+        """``path`` is a checkpoint, or "auto" for the newest one in the run folder."""
+        if str(path) == "auto":
+            path, ckpt = load_latest_checkpoint(self.run_dir, self.device)
+            if ckpt is None:
+                return
+        else:
+            ckpt = load_checkpoint(path, self.device)
         self.model.load_state_dict(ckpt["model"])
         self.optimizer.load_state_dict(ckpt["optimizer"])
         self.scheduler.load_state_dict(ckpt["scheduler"])
-        if "scaler" in ckpt:
+        if ckpt.get("scaler"):  # empty when the run did not use amp
             self.scaler.load_state_dict(ckpt["scaler"])
         self.start_epoch = ckpt["epoch"] + 1
         self.best_mae = ckpt.get("best_mae", self.best_mae)
         self.best_epoch = ckpt.get("best_epoch")
+        self._trim_history()
         self.log(f"resumed from {path} at epoch {self.start_epoch}, best MAE {self.best_mae:.2f}")
+
+    def _trim_history(self):
+        """Drop rows of epochs that will run again (after falling back to an
+        older checkpoint)."""
+        path = self.run_dir / "history.csv"
+        if not path.exists():
+            return
+        with open(path, newline="") as f:
+            reader = csv.DictReader(f)
+            fields = reader.fieldnames
+            rows = [r for r in reader if (r["epoch"] or "").isdigit()
+                    and int(r["epoch"]) < self.start_epoch]
+        if fields:
+            with open(path, "w", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=fields)
+                w.writeheader()
+                w.writerows(rows)
+
+    def _seed_epoch(self, epoch):
+        """Seed every epoch by its number (epoch 1 uses the run seed), so a
+        resumed run sees the same batches and crops as an uninterrupted one
+        instead of repeating those of epoch 1."""
+        seed = self.seed + epoch - 1
+        set_seed(seed, self.deterministic)
+        self.train_loader.generator.manual_seed(seed)
 
     def _state(self, epoch, **extra):
         return dict(epoch=epoch, model=self.model.state_dict(),
@@ -135,6 +169,7 @@ class Trainer:
 
     # ------------------------------------------------------------------
     def train_one_epoch(self, epoch):
+        self._seed_epoch(epoch)
         self.model.train()
         sums, n, t0 = {}, 0, time.time()
         total_steps = len(self.train_loader)
@@ -216,7 +251,8 @@ class Trainer:
                                     **self._state(epoch, val_metrics=metrics))
                     self.log(f"  new best -> {self.run_dir / 'best.pt'} (MAE={self.best_mae:.2f})")
 
-            save_checkpoint(self.run_dir / "last.pt", **self._state(epoch))
+            save_checkpoint(self.run_dir / "last.pt", keep_previous=True,
+                            **self._state(epoch))
             if self.save_every and epoch % self.save_every == 0:
                 save_checkpoint(self.run_dir / f"epoch_{epoch:03d}.pt", **self._state(epoch))
             self._write_history(row)

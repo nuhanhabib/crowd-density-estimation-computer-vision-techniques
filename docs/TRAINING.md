@@ -14,6 +14,23 @@ next to the thesis number. It can be started again after an interruption:
 finished runs are skipped and unfinished ones resume. The steps below do the
 same by hand.
 
+## Short sessions and power cuts
+
+```bash
+BACKUP_DIR=/mnt/d/thesis_backup bash scripts/session.sh
+```
+
+`session.sh` continues the experiments where they stopped. It can be stopped at
+any moment, also by a power cut; at most the epoch in progress is lost. While it
+runs, it pushes logs, metrics and figures to the branch `results/training-logs`
+every 30 minutes and, with `BACKUP_DIR`, copies the checkpoints there (they are
+too large for GitHub). `python scripts/progress.py` shows how far each run is.
+
+Every epoch is seeded by its number, so a resumed run sees the same batches and
+crops as an uninterrupted one. If `last.pt` is damaged, the run continues from
+`last_prev.pt`, one epoch earlier. If both are damaged, copy `last.pt` back from
+the backup folder.
+
 ## 1. Setup (manual)
 
 ```bash
@@ -70,7 +87,7 @@ error instead of silently starting from random weights.
    ImageNet weights are downloaded from Hugging Face on first use.
 
 Long runs: start them inside `tmux` so they survive a closed terminal.
-Interrupted runs continue with `--resume runs/<name>/last.pt`.
+Interrupted runs continue with `--run-dir runs/<name> --resume auto`.
 
 When the runs are evaluated, `python scripts/collect_results.py` builds
 `results/results.md` / `results.csv`: one row per run with MAE, RMSE, PSNR,
