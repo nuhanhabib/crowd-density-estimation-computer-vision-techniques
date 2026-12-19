@@ -114,5 +114,7 @@ Do not commit `data/`, `runs/` or checkpoints (they are in `.gitignore`).
 On the CPU used for testing, one training step with batch 4 takes about 8 s
 and full-test evaluation of 214 Arbeitsplatz images about 3 minutes. On an
 RTX-class GPU an Arbeitsplatz epoch (11,691 crops) should take a few minutes.
+`train.ema_decay: 0.999` averages the weights during training and validates and keeps
+the averaged model (off by default, the original runs did not use it).
 `train.amp: true` enables mixed precision (off by default to match the
 original fp32 runs, A-24).
