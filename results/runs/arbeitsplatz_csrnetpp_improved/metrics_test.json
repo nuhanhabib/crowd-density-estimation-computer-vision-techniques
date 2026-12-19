@@ -1,0 +1,26 @@
+{
+  "dataset": "arbeitsplatz",
+  "split": "test",
+  "model": "csrnetpp",
+  "checkpoint": "/root/crowd-density-estimation-computer-vision-techniques/runs/arbeitsplatz_csrnetpp_improved/best.pt",
+  "metrics": {
+    "n_images": 214,
+    "mean_gt_count": 193.35981308411215,
+    "mean_pred_count": 180.0629026689262,
+    "mae": 28.74243896252641,
+    "rmse": 53.095934081880756,
+    "mape_percent": 19.271341458392442,
+    "nae": 0.14864742835691178,
+    "game_1": 33.5906959770264,
+    "game_2": 41.933066592838514,
+    "game_3": 52.619250649715845,
+    "r_squared": 0.9352411096498744,
+    "pearson_r": 0.9691767329210584,
+    "psnr": 23.110056554478348,
+    "ssim": 0.7455656121824389,
+    "pct_under_10": 40.18691588785047,
+    "pct_under_25": 82.2429906542056,
+    "pct_under_50": 97.66355140186917,
+    "seconds": 42.6
+  }
+}
