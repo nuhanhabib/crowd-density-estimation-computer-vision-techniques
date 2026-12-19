@@ -1,0 +1,12 @@
+# CSRNet++ with steadier training. Same model, data and 30 epochs as
+# csrnetpp_final.yaml. Changes: a stronger count loss, weight averaging,
+# validation after every epoch, and mixed precision for speed.
+# Chosen from three 10-epoch runs by validation MAE (the test split was not used).
+base: _base.yaml
+name: arbeitsplatz_csrnetpp_improved
+loss:
+  count_weight: 0.1
+train:
+  val_every: 1
+  amp: true
+  ema_decay: 0.999
