@@ -22,6 +22,7 @@ from ..metrics import evaluate_model
 from ..models import build_model, count_parameters, get_param_groups
 from ..utils import env_info, save_config, set_seed
 from .checkpoint import load_checkpoint, load_latest_checkpoint, save_checkpoint
+from .ema import ModelEMA
 from .scheduler import build_scheduler
 
 
@@ -87,6 +88,9 @@ class Trainer:
         self.grad_clip = ocfg.get("grad_clip", 1.0)
         self.amp = bool(tcfg.get("amp", False)) and self.device.type == "cuda"
         self.scaler = torch.amp.GradScaler("cuda", enabled=self.amp)
+        # optional weight averaging: validate and keep the averaged weights
+        decay = tcfg.get("ema_decay")
+        self.ema = ModelEMA(self.model, decay) if decay else None
         self.val_every = tcfg.get("val_every", 3)
         self.save_every = tcfg.get("save_every", 0)
         self.log_every = tcfg.get("log_every", 50)
@@ -127,6 +131,11 @@ class Trainer:
         self.model.load_state_dict(ckpt["model"])
         self.optimizer.load_state_dict(ckpt["optimizer"])
         self.scheduler.load_state_dict(ckpt["scheduler"])
+        if self.ema:
+            if ckpt.get("ema"):
+                self.ema.load_state_dict(ckpt["ema"])
+            else:
+                self.ema = ModelEMA(self.model, self.ema.decay)
         if ckpt.get("scaler"):  # empty when the run did not use amp
             self.scaler.load_state_dict(ckpt["scaler"])
         self.start_epoch = ckpt["epoch"] + 1
@@ -161,11 +170,14 @@ class Trainer:
         self.train_loader.generator.manual_seed(seed)
 
     def _state(self, epoch, **extra):
-        return dict(epoch=epoch, model=self.model.state_dict(),
-                    optimizer=self.optimizer.state_dict(),
-                    scheduler=self.scheduler.state_dict(), scaler=self.scaler.state_dict(),
-                    best_mae=self.best_mae, best_epoch=self.best_epoch,
-                    config=self.cfg, **extra)
+        state = dict(epoch=epoch, model=self.model.state_dict(),
+                     optimizer=self.optimizer.state_dict(),
+                     scheduler=self.scheduler.state_dict(), scaler=self.scaler.state_dict(),
+                     best_mae=self.best_mae, best_epoch=self.best_epoch,
+                     config=self.cfg)
+        if self.ema:
+            state["ema"] = self.ema.state_dict()
+        return {**state, **extra}
 
     # ------------------------------------------------------------------
     def train_one_epoch(self, epoch):
@@ -200,6 +212,8 @@ class Trainer:
                 torch.nn.utils.clip_grad_norm_(self.model.parameters(), self.grad_clip)
             self.scaler.step(self.optimizer)
             self.scaler.update()
+            if self.ema:
+                self.ema.update(self.model)
 
             bs = images.size(0)
             n += bs
@@ -230,6 +244,8 @@ class Trainer:
                    "lr_backbone": lrs[0], "lr_new": lrs[-1],
                    **{f"train_{k}": v for k, v in train_stats.items()},
                    "val_mae": "", "val_rmse": ""}
+            if self.ema:
+                row["val_mae_raw"] = ""
             self.log(f"[epoch {epoch:3d}] train loss={train_stats.get('loss', 0):.4f} "
                      f"lr={lrs[0]:.2e}/{lrs[-1]:.2e} ({secs:.0f}s)")
 
@@ -241,14 +257,20 @@ class Trainer:
                                                 range(min(self.max_val_images,
                                                           len(self.val_loader.dataset)))),
                         batch_size=1, collate_fn=self.val_loader.collate_fn)
-                metrics, _ = evaluate_model(self.model, loader, self.device, full=False)
+                net = self.ema.model if self.ema else self.model
+                metrics, _ = evaluate_model(net, loader, self.device, full=False)
+                if self.ema:  # for comparison only, never used to choose the checkpoint
+                    raw, _ = evaluate_model(self.model, loader, self.device, full=False)
+                    row["val_mae_raw"] = raw["mae"]
                 row["val_mae"], row["val_rmse"] = metrics["mae"], metrics["rmse"]
                 self.log(f"[epoch {epoch:3d}] VAL MAE={metrics['mae']:.2f} "
-                         f"RMSE={metrics['rmse']:.2f}")
+                         f"RMSE={metrics['rmse']:.2f}"
+                         + (f" (without averaging: MAE={raw['mae']:.2f})" if self.ema else ""))
                 if metrics["mae"] < self.best_mae:
                     self.best_mae, self.best_epoch = metrics["mae"], epoch
                     save_checkpoint(self.run_dir / "best.pt",
-                                    **self._state(epoch, val_metrics=metrics))
+                                    **self._state(epoch, val_metrics=metrics,
+                                                  model=net.state_dict()))
                     self.log(f"  new best -> {self.run_dir / 'best.pt'} (MAE={self.best_mae:.2f})")
 
             save_checkpoint(self.run_dir / "last.pt", keep_previous=True,
