@@ -9,6 +9,16 @@
 
 The two datasets are always trained and evaluated separately.
 
+## Test images that are also in train
+
+`scripts/find_repeats.py` compares the test images with the training images and
+writes the matches to `configs/data/<dataset>_test_repeats.csv`. In the
+Arbeitsplatz export, 95 of the 214 test images are copies of training photos
+(often colour against greyscale). A model can score better on those by
+remembering them, so `results/unseen.md` reports the other 119 images
+separately. In JHU-CROWD++, only 6 of the 1,600 test images are
+repeats (13 matches, 7 of them false when checked by eye), so no list is kept.
+
 ## Density maps
 
 Same convention as the original CSRNet++ code (`legacy/dataset_csrnetpp.py`):
