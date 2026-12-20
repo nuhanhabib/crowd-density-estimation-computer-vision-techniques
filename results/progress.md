@@ -1,7 +1,7 @@
 | Experiment | Epochs done | Best validation MAE | Test MAE |
 |---|---|---|---|
 | arbeitsplatz_csrnetpp_final | 30 / 30 | 35.86 | 27.79 |
-| arbeitsplatz_csrnet_baseline | 86 / 100 | 38.87 |  |
+| arbeitsplatz_csrnet_baseline | 89 / 100 | 38.87 |  |
 | arbeitsplatz_hybrid_csrnet | 0 / 100 |  |  |
 | arbeitsplatz_csrnetpp_l1_ssim_count | 0 / 100 |  |  |
 | jhu_csrnetpp | 0 / 30 |  |  |
