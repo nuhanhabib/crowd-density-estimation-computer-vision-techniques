@@ -8,6 +8,11 @@ train_summary.json, and writes results/results.md and results/results.csv:
 one row per run with MAE, RMSE, PSNR, SSIM and the other metrics, next to
 the number reported in the thesis and the difference. Runs are matched to
 thesis rows by the config name (e.g. arbeitsplatz_csrnetpp_final).
+
+Some test images are also in the training split (scripts/find_repeats.py lists
+them in configs/data/<dataset>_test_repeats.csv). results/unseen.md and
+results/unseen.csv report the repeated and the unseen test images separately,
+from the saved per_image_test.csv files.
 """
 
 from __future__ import annotations
@@ -15,9 +20,15 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import sys
 from pathlib import Path
 
 import yaml
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO))
+
+from crowdcount.metrics.counting import summarize  # noqa: E402
 
 # Thesis Tables 5.1 / 5.2 / 5.3 (test split).
 THESIS = {
@@ -29,6 +40,8 @@ THESIS = {
     "arbeitsplatz_csrnetpp_l1_ssim_count": ("Arbeitsplatz", "CSRNet++ (L1+SSIM+count)",
                                             38.50, 72.26, 10.54, 0.7258),
     "arbeitsplatz_csrnetpp_final": ("Arbeitsplatz", "CSRNet++ (final)", 24.82, 51.83, 23.50, 0.7445),
+    "arbeitsplatz_csrnetpp_improved": ("Arbeitsplatz", "CSRNet++ (steadier training)",
+                                       None, None, None, None),
     "arbeitsplatz_mambavision_count": ("Arbeitsplatz", "MambaVision-Count", None, None, None, None),
 }
 EXTRA = ["mape_percent", "nae", "game_1", "game_2", "game_3", "r_squared", "pearson_r",
@@ -44,6 +57,59 @@ def run_name(run_dir: Path) -> str:
 
 def fmt(x, nd=2):
     return "" if x is None or x == "" else f"{x:.{nd}f}"
+
+
+def load_repeats(dataset: str):
+    """Names of the test images that are also in train, or None if not checked."""
+    path = REPO / f"configs/data/{dataset}_test_repeats.csv"
+    if not path.exists():
+        return None
+    with open(path, newline="") as f:
+        return {r["test_image"] for r in csv.DictReader(f)}
+
+
+def unseen_table(per_image, repeats):
+    """Metrics of the (unseen, repeated) test images of one run."""
+    with open(per_image, newline="") as f:
+        rows = [{k: v if k == "name" else float(v) for k, v in r.items()}
+                for r in csv.DictReader(f)]
+    missing = repeats - {r["name"] for r in rows}
+    if missing:
+        raise ValueError(f"{per_image}: {len(missing)} repeated images are not in this test set")
+    return (summarize([r for r in rows if r["name"] not in repeats]),
+            summarize([r for r in rows if r["name"] in repeats]))
+
+
+def write_unseen(found, out: Path):
+    """found: [(dataset, label, run folder)] of every evaluated run."""
+    rows = []
+    for dataset, label, run in found:
+        repeats = load_repeats(dataset.lower().split("-")[0])
+        per_image = run / "per_image_test.csv"
+        if not repeats or not per_image.exists():
+            continue
+        for part, m in zip(("unseen", "repeated"), unseen_table(per_image, repeats)):
+            rows.append({"dataset": dataset, "model": label, "images": part, **m})
+    if not rows:
+        return
+    with open(out / "unseen.csv", "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+    lines = ["# Results on unseen test images", "",
+             "Some test photos are also in the training folder, as colour or greyscale copies.",
+             "\"Unseen\" leaves those photos out. The models were not retrained or tested again:",
+             "both parts come from the saved per-image results.", "",
+             "| Dataset | Model | Test images | Number | MAE | RMSE | PSNR | SSIM |",
+             "|---|---|---|---|---|---|---|---|"]
+    for part in ("unseen", "repeated"):
+        for r in rows:
+            if r["images"] == part:
+                lines.append(f"| {r['dataset']} | {r['model']} | {part} | {r['n_images']} | "
+                             f"{fmt(r['mae'])} | {fmt(r['rmse'])} | {fmt(r['psnr'])} | "
+                             f"{fmt(r['ssim'], 4)} |")
+    (out / "unseen.md").write_text("\n".join(lines) + "\n")
+    print("\n" + "\n".join(lines))
 
 
 def main():
@@ -107,6 +173,7 @@ def main():
     (out / "results.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
     print(f"\nsaved {out / 'results.md'} and {out / 'results.csv'}")
+    write_unseen([(r["dataset"], r["model"], Path(r["run"])) for r in rows], out)
 
 
 if __name__ == "__main__":
