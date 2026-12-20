@@ -1,0 +1,26 @@
+{
+  "dataset": "arbeitsplatz",
+  "split": "test",
+  "model": "csrnet",
+  "checkpoint": "runs/arbeitsplatz_csrnet_baseline/best.pt",
+  "metrics": {
+    "n_images": 214,
+    "mean_gt_count": 193.35981308411215,
+    "mean_pred_count": 188.06057929992676,
+    "mae": 31.43252124964634,
+    "rmse": 56.610117712670444,
+    "mape_percent": 22.881843624717714,
+    "nae": 0.1625597415941496,
+    "game_1": 36.445562642928934,
+    "game_2": 44.68630140425562,
+    "game_3": 56.76412515170441,
+    "r_squared": 0.926385225949768,
+    "pearson_r": 0.9648677988450054,
+    "psnr": 22.54605644610062,
+    "ssim": 0.6712789683141441,
+    "pct_under_10": 38.31775700934579,
+    "pct_under_25": 73.83177570093457,
+    "pct_under_50": 94.85981308411215,
+    "seconds": 10.0
+  }
+}
