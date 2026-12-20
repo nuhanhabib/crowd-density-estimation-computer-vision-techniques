@@ -1,0 +1,5 @@
+{
+  "best_val_mae": 38.870169816818915,
+  "best_epoch": 20,
+  "epochs": 100
+}

@@ -1,0 +1,6 @@
+run dir: runs/arbeitsplatz_hybrid_csrnet
+device: cuda  amp: False
+model: hybrid_csrnet  params: total 20.2358M, new 12.6005M
+train items: 11691  val images: 113
+[epoch   1 | step    50/1461] loss=13.0761 mse=0.0117 count=140.0693 (18.8 img/s)
+[epoch   1 | step   100/1461] loss=10.6449 mse=0.0095 count=117.7727 (19.3 img/s)
