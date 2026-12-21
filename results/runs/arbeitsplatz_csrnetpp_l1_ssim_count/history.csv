@@ -1,0 +1,2 @@
+epoch,time_s,lr_backbone,lr_new,train_loss,train_l1,train_count,train_ssim,val_mae,val_rmse
+1,568.9,2.8000000000000003e-06,2.8e-05,75.76533739245322,0.02493528160186896,56.166810725014315,0.5450669980616214,,

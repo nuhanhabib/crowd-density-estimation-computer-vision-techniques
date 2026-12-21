@@ -1,0 +1,26 @@
+{
+  "dataset": "arbeitsplatz",
+  "split": "test",
+  "model": "hybrid_csrnet",
+  "checkpoint": "runs/arbeitsplatz_hybrid_csrnet/best.pt",
+  "metrics": {
+    "n_images": 214,
+    "mean_gt_count": 193.35981308411215,
+    "mean_pred_count": 194.97599419923586,
+    "mae": 28.008775390197183,
+    "rmse": 53.827820197391404,
+    "mape_percent": 21.93448886721947,
+    "nae": 0.14485313645815986,
+    "game_1": 34.88137037173811,
+    "game_2": 44.60087438228774,
+    "game_3": 56.39873641272848,
+    "r_squared": 0.9334435033764835,
+    "pearson_r": 0.9671687569620288,
+    "psnr": 22.484664736921367,
+    "ssim": 0.6625023876952234,
+    "pct_under_10": 42.523364485981304,
+    "pct_under_25": 77.57009345794393,
+    "pct_under_50": 93.45794392523365,
+    "seconds": 10.9
+  }
+}
