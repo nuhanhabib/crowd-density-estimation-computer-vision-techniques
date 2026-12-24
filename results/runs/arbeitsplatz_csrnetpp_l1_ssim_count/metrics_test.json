@@ -1,0 +1,26 @@
+{
+  "dataset": "arbeitsplatz",
+  "split": "test",
+  "model": "csrnetpp",
+  "checkpoint": "runs/arbeitsplatz_csrnetpp_l1_ssim_count/best.pt",
+  "metrics": {
+    "n_images": 214,
+    "mean_gt_count": 193.35981308411215,
+    "mean_pred_count": 196.65654065675824,
+    "mae": 29.14842539635774,
+    "rmse": 57.403307894245756,
+    "mape_percent": 19.846234463074115,
+    "nae": 0.15074707061119302,
+    "game_1": 40.42347154901081,
+    "game_2": 54.559338605196736,
+    "game_3": 70.12825764559699,
+    "r_squared": 0.9243078734746861,
+    "pearson_r": 0.9660161124792996,
+    "psnr": 10.926615189146908,
+    "ssim": 0.6628711307160208,
+    "pct_under_10": 40.654205607476634,
+    "pct_under_25": 80.8411214953271,
+    "pct_under_50": 95.7943925233645,
+    "seconds": 10.8
+  }
+}
