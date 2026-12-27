@@ -1,0 +1,6 @@
+run dir: runs/jhu_csrnet_baseline
+device: cuda  amp: False
+model: csrnet  params: total 16.2635M, new 0.0001M
+train items: 20448  val images: 500
+[epoch   1 | step   100/2556] loss=9.4282 mse=0.0094 count=86.5424 (21.8 img/s)
+[epoch   1 | step   200/2556] loss=8.1469 mse=0.0081 count=68.2905 (22.2 img/s)
