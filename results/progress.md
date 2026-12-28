@@ -5,5 +5,5 @@
 | arbeitsplatz_hybrid_csrnet | 100 / 100 | 38.52 | 28.01 |
 | arbeitsplatz_csrnetpp_l1_ssim_count | 100 / 100 | 36.43 | 29.15 |
 | jhu_csrnetpp | 30 / 30 | 66.20 | 82.84 |
-| jhu_csrnet_baseline | 37 / 100 | 59.98 |  |
+| jhu_csrnet_baseline | 43 / 100 | 59.98 |  |
 | jhu_mambavision_count | 0 / 30 |  |  |
