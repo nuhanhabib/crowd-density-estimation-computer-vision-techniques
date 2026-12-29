@@ -6,4 +6,4 @@
 | arbeitsplatz_csrnetpp_l1_ssim_count | 100 / 100 | 36.43 | 29.15 |
 | jhu_csrnetpp | 30 / 30 | 66.20 | 82.84 |
 | jhu_csrnet_baseline | 100 / 100 | 59.98 | 74.79 |
-| jhu_mambavision_count | 14 / 30 | 58.77 |  |
+| jhu_mambavision_count | 17 / 30 | 58.77 |  |
