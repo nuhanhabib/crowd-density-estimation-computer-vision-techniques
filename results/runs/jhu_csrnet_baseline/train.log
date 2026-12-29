@@ -2666,3 +2666,7 @@ train items: 20448  val images: 500
 [epoch 100 | step  2200/2556] loss=7.6719 mse=0.0077 count=36.5071 (22.3 img/s)
 [epoch 100 | step  2300/2556] loss=7.4663 mse=0.0075 count=36.3916 (22.3 img/s)
 [epoch 100 | step  2400/2556] loss=7.2936 mse=0.0073 count=36.2638 (22.3 img/s)
+[epoch 100 | step  2500/2556] loss=7.1340 mse=0.0071 count=36.1546 (22.3 img/s)
+[epoch 100] train loss=7.0316 lr=1.00e-05/1.00e-05 (917s)
+[epoch 100] VAL MAE=89.63 RMSE=306.68
+done. best val MAE 59.98 at epoch 25
