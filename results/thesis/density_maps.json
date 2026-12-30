@@ -1,0 +1,26 @@
+[
+  {
+    "image": "img_498_jpg.rf.11eec4b306ec3441ad01d0fb8717b39f.jpg",
+    "true": 20.0,
+    "CSRNet": 24.64,
+    "CSRNet++": 14.77
+  },
+  {
+    "image": "img_376_jpg.rf.eace5491d791d1c755f6710598194f59.jpg",
+    "true": 101.0,
+    "CSRNet": 88.82,
+    "CSRNet++": 87.82
+  },
+  {
+    "image": "img_743_jpg.rf.d7f568549d72f8232a8e66bdedeb6da4.jpg",
+    "true": 171.0,
+    "CSRNet": 214.11,
+    "CSRNet++": 192.44
+  },
+  {
+    "image": "img_1266_jpg.rf.9fea82a90b0eb80adf099133666d7c2f.jpg",
+    "true": 545.0,
+    "CSRNet": 448.18,
+    "CSRNet++": 473.7
+  }
+]
