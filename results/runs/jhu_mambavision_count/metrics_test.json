@@ -1,0 +1,26 @@
+{
+  "dataset": "jhu",
+  "split": "test",
+  "model": "mambavision_count",
+  "checkpoint": "runs/jhu_mambavision_count/best.pt",
+  "metrics": {
+    "n_images": 1600,
+    "mean_gt_count": 326.161875,
+    "mean_pred_count": 278.01028931885025,
+    "mae": 67.4682734683808,
+    "rmse": 275.9562876991545,
+    "mape_percent": 23.943512762489423,
+    "nae": 0.2068551803253547,
+    "game_1": 77.30440108469594,
+    "game_2": 84.2682038738541,
+    "game_3": 94.75336608673102,
+    "r_squared": 0.8543494324894193,
+    "pearson_r": 0.9411815355911745,
+    "psnr": 24.409922807652475,
+    "ssim": 0.8019507319286496,
+    "pct_under_10": 33.83458646616541,
+    "pct_under_25": 71.42857142857143,
+    "pct_under_50": 94.61152882205513,
+    "seconds": 88.4
+  }
+}
