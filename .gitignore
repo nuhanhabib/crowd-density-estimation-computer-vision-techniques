@@ -21,3 +21,6 @@ venv/
 .DS_Store
 .idea/
 .vscode/
+
+# Figures made by scripts/thesis_figures.py
+/results/thesis/*.pdf

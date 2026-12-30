@@ -69,6 +69,7 @@ python scripts/infer.py --checkpoint runs/arbeitsplatz_csrnetpp_final/best.pt --
 python scripts/run_ablation.py                                       # Table 5.3, all rows
 python scripts/overfit_check.py configs/arbeitsplatz/csrnetpp_final.yaml   # sanity check
 python scripts/collect_results.py                                    # results table vs thesis
+python scripts/thesis_figures.py --out results/thesis                 # statistics and figures of the results chapter
 bash scripts/run_all.sh                                              # everything, in order
 ```
 
